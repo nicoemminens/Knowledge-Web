@@ -125,7 +125,7 @@ test('loads timeline entries with numeric dates and enables two-finger zoom', as
     const units = timeline.items.items.filter(item => item.tipo === 'unidad-temporal');
     const bigBang = events.find(item => item.id === 1);
 
-    assert.equal(events.length, 25);
+    assert.equal(events.length, 36);
     assert.equal(units.length, 50);
     assert.deepEqual(timeline.groups.items.map(group => group.id), ['eones', 'eras', 'periodos', 'epocas', 'edades', 'hitos']);
     assert.match(bigBang.content, /Big Bang/);
@@ -180,4 +180,24 @@ test('selecting a geological timescale unit does not open an article', async () 
 
     timeline.listeners.select({ items: [eon.id] });
     assert.equal(document.getElementById('modal-lectura').style.display, undefined);
+});
+
+test('loads the ancient-history entries and renders the Pangea map link', async () => {
+    const { document, timeline, requests } = await createApp();
+    const events = timeline.items.items.filter(item => item.tipo === 'hito');
+    const pangea = events.find(item => item.id === 13);
+    const glossary = events.find(item => item.id === 36);
+
+    assert.match(events.find(item => item.id === 26).content, /Mesopotamia/);
+    assert.match(glossary.content, /Glosario/);
+    assert.match(glossary.datosOriginales.archivo_md, /glosario-edad-antigua\.md$/);
+
+    await timeline.listeners.select({ items: [pangea.id] });
+    await Promise.all(requests);
+    assert.match(document.getElementById('contenido-markdown').innerHTML, /https:\/\/thepangeamap\.com\/es/);
+
+    await timeline.listeners.select({ items: [glossary.id] });
+    await Promise.all(requests);
+    assert.match(document.getElementById('contenido-markdown').innerHTML, /Talasocracia/);
+    assert.match(document.getElementById('contenido-markdown').innerHTML, /Cuneiforme/);
 });
