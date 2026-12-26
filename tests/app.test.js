@@ -6,6 +6,7 @@ const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 const source = fs.readFile(path.join(root, 'app.js'), 'utf8');
+const pageSource = fs.readFile(path.join(root, 'index.html'), 'utf8');
 
 class FakeElement {
     constructor(id) {
@@ -200,4 +201,17 @@ test('loads the ancient-history entries and renders the Pangea map link', async 
     await Promise.all(requests);
     assert.match(document.getElementById('contenido-markdown').innerHTML, /Talasocracia/);
     assert.match(document.getElementById('contenido-markdown').innerHTML, /Cuneiforme/);
+});
+
+test('shows geological divisions in the timeline without adding them to the era selector', async () => {
+    const html = await pageSource;
+    const selector = html.match(/<select id="filtro-era"[\s\S]*?<\/select>/)?.[0];
+
+    assert.ok(selector, 'era selector should exist');
+    assert.doesNotMatch(selector, /value="(?:hadico|arcaico|proterozoico|paleozoico|mesozoico|cenozoico|cuaternario)"/);
+
+    const { timeline } = await createApp();
+    for (const group of ['eones', 'eras', 'periodos', 'epocas', 'edades']) {
+        assert.ok(timeline.groups.items.some(item => item.id === group), `${group} lane should be in the timeline`);
+    }
 });

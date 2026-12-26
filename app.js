@@ -250,14 +250,7 @@ document.getElementById('filtro-era').addEventListener('change', (e) => {
     const val = e.target.value;
     if (val === 'todo') timeline.setWindow(-14000000000, 2100);
     if (val === 'cosmo') timeline.setWindow(-14000000000, -540000000);
-    if (val === 'hadico') timeline.setWindow(-4567000000, -4000000000);
-    if (val === 'arcaico') timeline.setWindow(-4000000000, -2500000000);
-    if (val === 'proterozoico') timeline.setWindow(-2500000000, -538800000);
     if (val === 'fanerozoico') timeline.setWindow(-550000000, -60000000);
-    if (val === 'paleozoico') timeline.setWindow(-538800000, -251900000);
-    if (val === 'mesozoico') timeline.setWindow(-251900000, -66000000);
-    if (val === 'cenozoico') timeline.setWindow(-66000000, 2100);
-    if (val === 'cuaternario') timeline.setWindow(-2580000, 2100);
     if (val === 'hominidos') timeline.setWindow(-7000000, -3000);
     if (val === 'historia') timeline.setWindow(-3500, 2030);
 });
