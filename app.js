@@ -2,17 +2,36 @@ let datosGlobales = [];
 let timeline;
 let itemsDataset = new vis.DataSet();
 
+// Único grupo activo: Historia (engloba la historia cósmica, natural y humana)
 const grupos = new vis.DataSet([
-    { id: 'Historia', content: 'Historia' },
-    { id: 'Geografía', content: 'Geografía' }
+    { id: 'Historia', content: 'Historia' }
 ]);
+
+// Formatea años astronómicos (ej: -13800000000 -> "13.800 M años a.C.")
+function formatearAnio(anio) {
+    const abs = Math.abs(anio);
+    if (anio === 0) return 'Año 0';
+    const sufijo = anio < 0 ? ' a.C.' : ' d.C.';
+
+    if (abs >= 1e9) {
+        return (abs / 1e9).toLocaleString('es-ES', { maximumFractionDigits: 2 }) + ' mil M años' + sufijo;
+    }
+    if (abs >= 1e6) {
+        return (abs / 1e6).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' M años' + sufijo;
+    }
+    if (abs >= 10000) {
+        return Math.round(abs).toLocaleString('es-ES') + ' años' + sufijo;
+    }
+    return Math.round(abs) + sufijo;
+}
 
 async function iniciar() {
     try {
         const respuesta = await fetch('datos.json');
-        datosGlobales = await respuesta.json();
+        const todos = await respuesta.json();
+        datosGlobales = todos.filter(item => item.categoria === 'Historia');
     } catch (error) {
-        console.error("Error cargando datos.json. Ejecuta la web mediante un servidor local.", error);
+        console.error("Error cargando datos.json:", error);
     }
     renderizarTimeline(datosGlobales);
 }
@@ -20,11 +39,11 @@ async function iniciar() {
 function renderizarTimeline(datos) {
     const itemsFormateados = datos.map(item => ({
         id: item.id,
-        group: item.categoria,
+        group: 'Historia',
         content: `${item.titulo}${item.archivo_md ? ' ↗' : ''}`,
-        start: item.inicio,
-        end: item.fin || undefined,
-        className: item.categoria === 'Geografía' ? 'geografia' : 'historia',
+        start: item.inicio_anio,
+        end: item.fin_anio !== null && item.fin_anio !== undefined ? item.fin_anio : undefined,
+        className: item.estilo || 'historia',
         datosOriginales: item
     }));
 
@@ -34,11 +53,22 @@ function renderizarTimeline(datos) {
     if (!timeline) {
         const contenedor = document.getElementById('historigrama');
         const opciones = {
-            zoomMin: 1000 * 60 * 60 * 24 * 30,
-            zoomMax: 1000 * 60 * 60 * 24 * 365 * 10000,
+            // Escala numérica pura en años: soporta desde -14.000.000.000 hasta +3000 sin límites de Date()
+            min: -14500000000,
+            max: 2500,
+            zoomMin: 1, // Permite hacer zoom hasta 1 año de resolución
+            zoomMax: 17000000000,
             orientation: 'top',
             showCurrentTime: false,
-            margin: { item: 12, axis: 8 }
+            margin: { item: 10, axis: 8 },
+            format: {
+                minorLabels: function(date, scale, step) {
+                    return formatearAnio(date.valueOf());
+                },
+                majorLabels: function(date, scale, step) {
+                    return formatearAnio(date.valueOf());
+                }
+            }
         };
         timeline = new vis.Timeline(contenedor, itemsDataset, grupos, opciones);
 
@@ -56,9 +86,11 @@ async function abrirFichaDetalle(hito) {
     const contenedorMd = document.getElementById('contenido-markdown');
     modal.style.display = 'block';
 
+    const rangoTexto = hito.fecha_texto || (formatearAnio(hito.inicio_anio) + (hito.fin_anio !== null ? ' — ' + formatearAnio(hito.fin_anio) : ''));
+
     const cabecera = `
         <div style="font-family: sans-serif; font-size: 0.85rem; color: #57534e; text-transform: uppercase;">
-            ${hito.categoria} · ${formatearFecha(hito.inicio)}${hito.fin ? ' — ' + formatearFecha(hito.fin) : ''}
+            ${hito.etapa || 'Historia'} · ${rangoTexto}
         </div>
         <h1 style="margin-top: 0.2rem; border-bottom: 1px solid #d6d3d1; padding-bottom: 0.5rem;">${hito.titulo}</h1>
         <p><strong>Síntesis:</strong> ${hito.resumen}</p>
@@ -75,44 +107,43 @@ async function abrirFichaDetalle(hito) {
             contenedorMd.innerHTML = cabecera + `<p style="color:#991b1b;">No se encontró el archivo <code>${hito.archivo_md}</code>.</p>`;
         }
     } else {
-        contenedorMd.innerHTML = cabecera + `<p><em>No hay artículo extendido vinculado a esta entrada.</em></p>`;
+        contenedorMd.innerHTML = cabecera + `<p><em>Entrada cronológica sin artículo extendido adicional.</em></p>`;
     }
 }
 
-function formatearFecha(fechaStr) {
-    if (fechaStr.startsWith('-')) {
-        return fechaStr.substring(1).split('-')[0] + ' a.C.';
-    }
-    return fechaStr;
-}
-
-document.getElementById('zoom-in').onclick = () => timeline.zoomIn(0.4);
-document.getElementById('zoom-out').onclick = () => timeline.zoomOut(0.4);
-document.getElementById('zoom-fit').onclick = () => timeline.fit();
-
-document.getElementById('filtro-categoria').addEventListener('change', (e) => {
-    const cat = e.target.value;
-    const filtrados = cat === 'todas' ? datosGlobales : datosGlobales.filter(d => d.categoria === cat);
-    renderizarTimeline(filtrados);
+// Saltos rápidos de zoom por época para explorar cómodamente los 13.800 millones de años
+document.getElementById('filtro-era').addEventListener('change', (e) => {
+    const val = e.target.value;
+    if (val === 'todo') timeline.setWindow(-14000000000, 2100);
+    if (val === 'cosmo') timeline.setWindow(-14000000000, -540000000);
+    if (val === 'fanerozoico') timeline.setWindow(-550000000, -60000000);
+    if (val === 'hominidos') timeline.setWindow(-7000000, -3000);
+    if (val === 'historia') timeline.setWindow(-3500, 2030);
 });
 
+document.getElementById('zoom-in').onclick = () => timeline.zoomIn(0.5);
+document.getElementById('zoom-out').onclick = () => timeline.zoomOut(0.5);
+document.getElementById('zoom-fit').onclick = () => timeline.fit();
+
+// Imprimir compendio DIN A4
 document.getElementById('btn-imprimir').addEventListener('click', () => {
     document.body.classList.remove('imprimiendo-articulo');
     const lista = document.getElementById('lista-impresion');
     const meta = document.getElementById('meta-impresion');
-    const cat = document.getElementById('filtro-categoria').value;
 
-    let seleccionados = cat === 'todas' ? [...datosGlobales] : datosGlobales.filter(d => d.categoria === cat);
-    seleccionados.sort((a, b) => a.inicio.localeCompare(b.inicio));
+    let seleccionados = [...datosGlobales];
+    seleccionados.sort((a, b) => a.inicio_anio - b.inicio_anio);
 
-    meta.textContent = `Materia: ${cat.toUpperCase()} · Total de registros: ${seleccionados.length}`;
-    lista.innerHTML = seleccionados.map(item => `
+    meta.textContent = `Compendio Cronológico Universal · Total de registros: ${seleccionados.length}`;
+    lista.innerHTML = seleccionados.map(item => {
+        const rango = item.fecha_texto || (formatearAnio(item.inicio_anio) + (item.fin_anio !== null ? ' / ' + formatearAnio(item.fin_anio) : ''));
+        return `
         <div class="entrada-a4">
-            <div class="entrada-a4-meta">${formatearFecha(item.inicio)}${item.fin ? ' / ' + formatearFecha(item.fin) : ''} · ${item.categoria}</div>
+            <div class="entrada-a4-meta">${rango} · ${item.etapa || 'Historia'}</div>
             <h3>${item.titulo}</h3>
             <p>${item.resumen}</p>
         </div>
-    `).join('');
+    `}).join('');
 
     window.print();
 });

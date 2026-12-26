@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Atlas Enciclopédico - Historia y Geografía</title>
+    <title>Atlas Enciclopédico - Historia Universal y Tiempo Profundo</title>
     <!-- Vis.js Timeline -->
     <script src="https://unpkg.com/vis-timeline@latest/standalone/umd/vis-timeline-graph2d.min.js"></script>
     <link href="https://unpkg.com/vis-timeline@latest/styles/vis-timeline-graph2d.min.css" rel="stylesheet" type="text/css" />
@@ -13,25 +13,25 @@
 </head>
 <body>
 
-    <!-- Cabecera editorial (se oculta al imprimir) -->
     <header class="no-print">
         <div class="titulo-bloque">
             <h1>Atlas Enciclopédico</h1>
-            <span class="subtitulo">Cronología Universal de Historia y Geografía</span>
+            <span class="subtitulo">Del Big Bang a la Historia Humana</span>
         </div>
         <div class="controles">
-            <select id="filtro-categoria" aria-label="Filtrar por materia">
-                <option value="todas">Todas las materias</option>
-                <option value="Historia">Historia</option>
-                <option value="Geografía">Geografía</option>
+            <select id="filtro-era" aria-label="Saltar a época">
+                <option value="todo">Ver toda la escala (13.800 Ma)</option>
+                <option value="cosmo">Cosmos y Tierra Primitiva</option>
+                <option value="fanerozoico">Eón Fanerozoico (Dinosaurios y Extinciones)</option>
+                <option value="hominidos">Evolución Humana y Prehistoria</option>
+                <option value="historia">Historia Escrita (Últimos 5.000 años)</option>
             </select>
             <button id="btn-imprimir" class="btn-tinta">Imprimir / PDF (DIN A4)</button>
         </div>
     </header>
 
-    <!-- Barra de navegación rápida / Zoom -->
     <div class="barra-guia no-print">
-        <span><strong>Navegación:</strong> Rueda del ratón para Zoom (Milenios ↔ Días) · Arrastrar para desplazar · Clic en un hito para abrir su artículo.</span>
+        <span><strong>Navegación:</strong> Rueda del ratón para Zoom (de miles de millones de años a días) · Arrastrar para mover · Clic en un bloque para leer su artículo.</span>
         <div class="botones-zoom">
             <button id="zoom-in" title="Acercar">+</button>
             <button id="zoom-out" title="Alejar">−</button>
@@ -39,11 +39,9 @@
         </div>
     </div>
 
-    <!-- Contenedor principal del Historigrama -->
     <main>
         <div id="historigrama"></div>
 
-        <!-- Vista de Impresión DIN A4 (Oculta en pantalla, visible al imprimir) -->
         <section id="vista-impresion" class="solo-impresion">
             <div class="cabecera-a4">
                 <h2>Compendio Cronológico — Atlas Enciclopédico</h2>
@@ -53,7 +51,6 @@
         </section>
     </main>
 
-    <!-- Modal de lectura de artículo Markdown -->
     <div id="modal-lectura" class="modal no-print">
         <div class="modal-contenido papel-lectura">
             <div class="modal-acciones">

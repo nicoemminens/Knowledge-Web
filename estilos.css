@@ -7,13 +7,15 @@
     --borde: #d6d3d1;
     --acento-historia: #7c2d12;
     --fondo-historia: #ffedd5;
-    --acento-geografia: #14532d;
+    --acento-geologia: #14532d;
     --fondo-geografia: #dcfce7;
+    --acento-cosmo: #1e3a8a;
+    --fondo-cosmo: #dbeafe;
+    --acento-extincion: #991b1b;
+    --fondo-extincion: #fee2e2;
 }
 
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -52,7 +54,7 @@ header {
     flex-wrap: wrap;
 }
 
-button, select, input, textarea {
+button, select {
     padding: 0.45rem 0.85rem;
     border: 1px solid var(--borde);
     border-radius: 3px;
@@ -61,24 +63,15 @@ button, select, input, textarea {
     color: var(--tinta);
 }
 
-button {
-    cursor: pointer;
-    transition: background 0.15s;
-}
-
-button:hover {
-    background: #f5f5f4;
-}
+button { cursor: pointer; transition: background 0.15s; }
+button:hover { background: #f5f5f4; }
 
 .btn-tinta {
     background: var(--tinta);
     color: var(--papel-puro);
     border-color: var(--tinta);
 }
-
-.btn-tinta:hover {
-    background: #292524;
-}
+.btn-tinta:hover { background: #292524; }
 
 .barra-guia {
     display: flex;
@@ -91,10 +84,7 @@ button:hover {
     color: var(--tinta-suave);
 }
 
-.botones-zoom button {
-    padding: 0.2rem 0.6rem;
-    font-weight: bold;
-}
+.botones-zoom button { padding: 0.2rem 0.6rem; font-weight: bold; }
 
 #historigrama {
     width: 100%;
@@ -102,28 +92,18 @@ button:hover {
     background: var(--papel);
 }
 
-.vis-timeline {
-    border: none !important;
-    font-family: inherit !important;
-}
+.vis-timeline { border: none !important; font-family: inherit !important; }
 
 .vis-item {
     border-radius: 2px !important;
-    font-size: 0.85rem !important;
+    font-size: 0.84rem !important;
     box-shadow: 0 1px 2px rgba(0,0,0,0.05);
 }
 
-.vis-item.historia {
-    background-color: var(--fondo-historia);
-    border-color: var(--acento-historia);
-    color: var(--acento-historia);
-}
-
-.vis-item.geografia {
-    background-color: var(--fondo-geografia);
-    border-color: var(--acento-geografia);
-    color: var(--acento-geografia);
-}
+.vis-item.historia { background-color: var(--fondo-historia); border-color: var(--acento-historia); color: var(--acento-historia); }
+.vis-item.geologia { background-color: var(--fondo-geografia); border-color: var(--acento-geologia); color: var(--acento-geografia); }
+.vis-item.cosmo { background-color: var(--fondo-cosmo); border-color: var(--acento-cosmo); color: var(--acento-cosmo); }
+.vis-item.extincion { background-color: var(--fondo-extincion); border-color: var(--acento-extincion); color: var(--acento-extincion); font-weight: 600; }
 
 .vis-labelset .vis-label {
     font-family: Georgia, serif;
@@ -162,12 +142,7 @@ button:hover {
     margin-bottom: 1.5rem;
 }
 
-.cerrar {
-    font-size: 1.8rem;
-    line-height: 1;
-    cursor: pointer;
-    color: var(--tinta-suave);
-}
+.cerrar { font-size: 1.8rem; line-height: 1; cursor: pointer; color: var(--tinta-suave); }
 
 .papel-lectura article {
     font-family: Georgia, "Times New Roman", serif;
@@ -189,102 +164,23 @@ button:hover {
     font-style: italic;
 }
 
-#form-nuevo-hito {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-}
-
-.fila-form {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-}
-
-.solo-impresion {
-    display: none;
-}
+.solo-impresion { display: none; }
 
 @media print {
-    @page {
-        size: A4 portrait;
-        margin: 1.8cm;
-    }
+    @page { size: A4 portrait; margin: 1.8cm; }
+    body { background: #ffffff; color: #000000; font-family: Georgia, "Times New Roman", serif; font-size: 11pt; line-height: 1.5; }
+    .no-print, #historigrama { display: none !important; }
+    .solo-impresion { display: block !important; }
+    .cabecera-a4 { border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 20px; }
+    .cabecera-a4 h2 { margin: 0; font-size: 16pt; }
+    .cabecera-a4 p { margin: 4px 0 0 0; font-size: 9pt; color: #444; }
+    .entrada-a4 { border-bottom: 1px solid #ccc; padding-bottom: 12px; margin-bottom: 14px; page-break-inside: avoid; }
+    .entrada-a4-meta { font-family: sans-serif; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.05em; color: #333; }
+    .entrada-a4 h3 { margin: 3px 0 5px 0; font-size: 12pt; }
+    .entrada-a4 p { margin: 0; text-align: justify; }
 
-    body {
-        background: #ffffff;
-        color: #000000;
-        font-family: Georgia, "Times New Roman", serif;
-        font-size: 11pt;
-        line-height: 1.5;
-    }
-
-    .no-print, #historigrama {
-        display: none !important;
-    }
-
-    .solo-impresion {
-        display: block !important;
-    }
-
-    .cabecera-a4 {
-        border-bottom: 2px solid #000;
-        padding-bottom: 8px;
-        margin-bottom: 20px;
-    }
-
-    .cabecera-a4 h2 {
-        margin: 0;
-        font-size: 16pt;
-    }
-
-    .cabecera-a4 p {
-        margin: 4px 0 0 0;
-        font-size: 9pt;
-        color: #444;
-    }
-
-    .entrada-a4 {
-        border-bottom: 1px solid #ccc;
-        padding-bottom: 12px;
-        margin-bottom: 14px;
-        page-break-inside: avoid;
-    }
-
-    .entrada-a4-meta {
-        font-family: sans-serif;
-        font-size: 8.5pt;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: #333;
-    }
-
-    .entrada-a4 h3 {
-        margin: 3px 0 5px 0;
-        font-size: 12pt;
-    }
-
-    .entrada-a4 p {
-        margin: 0;
-        text-align: justify;
-    }
-
-    body.imprimiendo-articulo .solo-impresion {
-        display: none !important;
-    }
-    body.imprimiendo-articulo #modal-lectura {
-        display: block !important;
-        position: static !important;
-        background: none !important;
-    }
-    body.imprimiendo-articulo .modal-contenido {
-        border: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        max-height: none !important;
-        width: 100% !important;
-    }
-    body.imprimiendo-articulo .modal-acciones {
-        display: none !important;
-    }
+    body.imprimiendo-articulo .solo-impresion { display: none !important; }
+    body.imprimiendo-articulo #modal-lectura { display: block !important; position: static !important; background: none !important; }
+    body.imprimiendo-articulo .modal-contenido { border: none !important; margin: 0 !important; padding: 0 !important; max-height: none !important; width: 100% !important; }
+    body.imprimiendo-articulo .modal-acciones { display: none !important; }
 }
