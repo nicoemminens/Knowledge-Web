@@ -3,8 +3,71 @@ let timeline;
 let itemsDataset = new vis.DataSet();
 
 const grupos = new vis.DataSet([
-    { id: 'Historia', content: 'Historia' }
+    { id: 'eones', content: 'Eones' },
+    { id: 'eras', content: 'Eras' },
+    { id: 'periodos', content: 'Períodos' },
+    { id: 'epocas', content: 'Épocas' },
+    { id: 'edades', content: 'Edades' },
+    { id: 'hitos', content: 'Hitos' }
 ]);
+
+const anioActual = new Date().getFullYear();
+const unidadesTemporales = [
+    { id: 'hadico', grupo: 'eones', nombre: 'Hádico', inicio: -4567000000, fin: -4000000000, color: '#78350f' },
+    { id: 'arcaico', grupo: 'eones', nombre: 'Arcaico', inicio: -4000000000, fin: -2500000000, color: '#166534' },
+    { id: 'proterozoico', grupo: 'eones', nombre: 'Proterozoico', inicio: -2500000000, fin: -538800000, color: '#1d4ed8' },
+    { id: 'fanerozoico', grupo: 'eones', nombre: 'Fanerozoico', inicio: -538800000, fin: anioActual, color: '#7e22ce' },
+
+    { id: 'eoarcaico', grupo: 'eras', nombre: 'Eoarcaico', inicio: -4000000000, fin: -3600000000, color: '#14532d' },
+    { id: 'paleoarcaico', grupo: 'eras', nombre: 'Paleoarcaico', inicio: -3600000000, fin: -3200000000, color: '#15803d' },
+    { id: 'mesoarcaico', grupo: 'eras', nombre: 'Mesoarcaico', inicio: -3200000000, fin: -2800000000, color: '#16a34a' },
+    { id: 'neoarcaico', grupo: 'eras', nombre: 'Neoarcaico', inicio: -2800000000, fin: -2500000000, color: '#22c55e' },
+    { id: 'paleoproterozoico', grupo: 'eras', nombre: 'Paleoproterozoico', inicio: -2500000000, fin: -1600000000, color: '#1e40af' },
+    { id: 'mesoproterozoico', grupo: 'eras', nombre: 'Mesoproterozoico', inicio: -1600000000, fin: -1000000000, color: '#2563eb' },
+    { id: 'neoproterozoico', grupo: 'eras', nombre: 'Neoproterozoico', inicio: -1000000000, fin: -538800000, color: '#3b82f6' },
+    { id: 'paleozoico', grupo: 'eras', nombre: 'Paleozoico', inicio: -538800000, fin: -251900000, color: '#a16207' },
+    { id: 'mesozoico', grupo: 'eras', nombre: 'Mesozoico', inicio: -251900000, fin: -66000000, color: '#c2410c' },
+    { id: 'cenozoico', grupo: 'eras', nombre: 'Cenozoico', inicio: -66000000, fin: anioActual, color: '#7e22ce' },
+
+    { id: 'siderico', grupo: 'periodos', nombre: 'Sidérico', inicio: -2500000000, fin: -2300000000, color: '#1e3a8a' },
+    { id: 'riacico', grupo: 'periodos', nombre: 'Riácico', inicio: -2300000000, fin: -2050000000, color: '#1d4ed8' },
+    { id: 'orosirico', grupo: 'periodos', nombre: 'Orosírico', inicio: -2050000000, fin: -1800000000, color: '#2563eb' },
+    { id: 'estaterico', grupo: 'periodos', nombre: 'Estatérico', inicio: -1800000000, fin: -1600000000, color: '#3b82f6' },
+    { id: 'calimico', grupo: 'periodos', nombre: 'Calímico', inicio: -1600000000, fin: -1400000000, color: '#0f766e' },
+    { id: 'ectasico', grupo: 'periodos', nombre: 'Ectásico', inicio: -1400000000, fin: -1200000000, color: '#0d9488' },
+    { id: 'stenico', grupo: 'periodos', nombre: 'Esténico', inicio: -1200000000, fin: -1000000000, color: '#14b8a6' },
+    { id: 'tonico', grupo: 'periodos', nombre: 'Tónico', inicio: -1000000000, fin: -720000000, color: '#0891b2' },
+    { id: 'criogenico', grupo: 'periodos', nombre: 'Criogénico', inicio: -720000000, fin: -635000000, color: '#0284c7' },
+    { id: 'ediacarico', grupo: 'periodos', nombre: 'Ediacárico', inicio: -635000000, fin: -538800000, color: '#0f766e' },
+    { id: 'cambrico', grupo: 'periodos', nombre: 'Cámbrico', inicio: -538800000, fin: -485400000, color: '#15803d' },
+    { id: 'ordovicico', grupo: 'periodos', nombre: 'Ordovícico', inicio: -485400000, fin: -443800000, color: '#0891b2' },
+    { id: 'silurico', grupo: 'periodos', nombre: 'Silúrico', inicio: -443800000, fin: -419200000, color: '#2563eb' },
+    { id: 'devonico', grupo: 'periodos', nombre: 'Devónico', inicio: -419200000, fin: -358900000, color: '#4f46e5' },
+    { id: 'carbonifero', grupo: 'periodos', nombre: 'Carbonífero', inicio: -358900000, fin: -298900000, color: '#7c3aed' },
+    { id: 'permico', grupo: 'periodos', nombre: 'Pérmico', inicio: -298900000, fin: -251900000, color: '#9333ea' },
+    { id: 'triasico', grupo: 'periodos', nombre: 'Triásico', inicio: -251900000, fin: -201400000, color: '#be123c' },
+    { id: 'jurasico', grupo: 'periodos', nombre: 'Jurásico', inicio: -201400000, fin: -145000000, color: '#ea580c' },
+    { id: 'cretacico', grupo: 'periodos', nombre: 'Cretácico', inicio: -145000000, fin: -66000000, color: '#ca8a04' },
+    { id: 'paleogeno', grupo: 'periodos', nombre: 'Paleógeno', inicio: -66000000, fin: -23030000, color: '#16a34a' },
+    { id: 'neogeno', grupo: 'periodos', nombre: 'Neógeno', inicio: -23030000, fin: -2580000, color: '#0d9488' },
+    { id: 'cuaternario', grupo: 'periodos', nombre: 'Cuaternario', inicio: -2580000, fin: anioActual, color: '#0284c7' },
+
+    { id: 'paleoceno', grupo: 'epocas', nombre: 'Paleoceno', inicio: -66000000, fin: -56000000, color: '#166534' },
+    { id: 'eoceno', grupo: 'epocas', nombre: 'Eoceno', inicio: -56000000, fin: -33900000, color: '#16a34a' },
+    { id: 'oligoceno', grupo: 'epocas', nombre: 'Oligoceno', inicio: -33900000, fin: -23030000, color: '#4d7c0f' },
+    { id: 'mioceno', grupo: 'epocas', nombre: 'Mioceno', inicio: -23030000, fin: -5333000, color: '#0f766e' },
+    { id: 'plioceno', grupo: 'epocas', nombre: 'Plioceno', inicio: -5333000, fin: -2580000, color: '#0891b2' },
+    { id: 'pleistoceno', grupo: 'epocas', nombre: 'Pleistoceno', inicio: -2580000, fin: -11700, color: '#1d4ed8' },
+    { id: 'holoceno', grupo: 'epocas', nombre: 'Holoceno', inicio: -11700, fin: anioActual, color: '#7e22ce' },
+
+    { id: 'gelasiano', grupo: 'edades', nombre: 'Gelasiano', inicio: -2580000, fin: -1800000, color: '#1e40af' },
+    { id: 'calabriano', grupo: 'edades', nombre: 'Calabriano', inicio: -1800000, fin: -774000, color: '#2563eb' },
+    { id: 'chibaniano', grupo: 'edades', nombre: 'Chibaniano', inicio: -774000, fin: -129000, color: '#3b82f6' },
+    { id: 'pleistoceno-superior', grupo: 'edades', nombre: 'Pleistoceno superior (aprox.)', inicio: -129000, fin: -11700, color: '#60a5fa' },
+    { id: 'greenlandiense', grupo: 'edades', nombre: 'Greenlandiense', inicio: -11700, fin: -8200, color: '#15803d' },
+    { id: 'northgrippiense', grupo: 'edades', nombre: 'Northgrippiense', inicio: -8200, fin: -4200, color: '#16a34a' },
+    { id: 'meghalayense', grupo: 'edades', nombre: 'Meghalayense', inicio: -4200, fin: anioActual, color: '#22c55e' }
+];
 
 function formatearAnio(anio) {
     const num = Number(anio);
@@ -24,6 +87,14 @@ function formatearAnio(anio) {
     return Math.round(abs) + sufijo;
 }
 
+function colorTextoSobreFondo(hexadecimal) {
+    const canales = hexadecimal.slice(1).match(/.{2}/g).map(canal => parseInt(canal, 16) / 255);
+    const luminancia = canales
+        .map(canal => canal <= 0.04045 ? canal / 12.92 : ((canal + 0.055) / 1.055) ** 2.4)
+        .reduce((total, canal, indice) => total + canal * [0.2126, 0.7152, 0.0722][indice], 0);
+    return luminancia > 0.179 ? '#1c1917' : '#fff';
+}
+
 async function iniciar() {
     try {
         // Evitamos caché antigua del navegador con un parámetro de versión
@@ -41,9 +112,10 @@ async function iniciar() {
 }
 
 function renderizarTimeline(datos) {
-    const itemsFormateados = datos.map(item => ({
+    const hitosFormateados = datos.map(item => ({
         id: item.id,
-        group: 'Historia',
+        group: 'hitos',
+        tipo: 'hito',
         content: `${item.titulo}${item.archivo_md ? ' ↗' : ''}`,
         title: item.titulo,
         start: Number(item.inicio_anio),
@@ -51,9 +123,21 @@ function renderizarTimeline(datos) {
         className: item.estilo || 'historia',
         datosOriginales: item
     }));
+    const unidadesFormateadas = unidadesTemporales.map(unidad => ({
+        id: `tiempo-${unidad.id}`,
+        group: unidad.grupo,
+        tipo: 'unidad-temporal',
+        content: unidad.nombre,
+        title: `${unidad.nombre}: ${formatearAnio(unidad.inicio)} – ${formatearAnio(unidad.fin)}`,
+        start: unidad.inicio,
+        end: unidad.fin,
+        type: 'range',
+        className: 'unidad-temporal',
+        style: `background-color: ${unidad.color}; border-color: ${unidad.color}; color: ${colorTextoSobreFondo(unidad.color)};`
+    }));
 
     itemsDataset.clear();
-    itemsDataset.add(itemsFormateados);
+    itemsDataset.add([...unidadesFormateadas, ...hitosFormateados]);
 
     if (!timeline) {
         const contenedor = document.getElementById('historigrama');
@@ -83,7 +167,9 @@ function renderizarTimeline(datos) {
         timeline.on('select', function (props) {
             if (props.items.length > 0) {
                 const seleccionado = itemsDataset.get(props.items[0]);
-                return abrirFichaDetalle(seleccionado.datosOriginales);
+                if (seleccionado.tipo === 'hito') {
+                    return abrirFichaDetalle(seleccionado.datosOriginales);
+                }
             }
         });
 
@@ -164,7 +250,14 @@ document.getElementById('filtro-era').addEventListener('change', (e) => {
     const val = e.target.value;
     if (val === 'todo') timeline.setWindow(-14000000000, 2100);
     if (val === 'cosmo') timeline.setWindow(-14000000000, -540000000);
+    if (val === 'hadico') timeline.setWindow(-4567000000, -4000000000);
+    if (val === 'arcaico') timeline.setWindow(-4000000000, -2500000000);
+    if (val === 'proterozoico') timeline.setWindow(-2500000000, -538800000);
     if (val === 'fanerozoico') timeline.setWindow(-550000000, -60000000);
+    if (val === 'paleozoico') timeline.setWindow(-538800000, -251900000);
+    if (val === 'mesozoico') timeline.setWindow(-251900000, -66000000);
+    if (val === 'cenozoico') timeline.setWindow(-66000000, 2100);
+    if (val === 'cuaternario') timeline.setWindow(-2580000, 2100);
     if (val === 'hominidos') timeline.setWindow(-7000000, -3000);
     if (val === 'historia') timeline.setWindow(-3500, 2030);
 });

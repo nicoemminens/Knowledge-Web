@@ -121,16 +121,31 @@ async function createApp() {
 
 test('loads timeline entries with numeric dates and enables two-finger zoom', async () => {
     const { timeline } = await createApp();
-    const events = timeline.items.items;
+    const events = timeline.items.items.filter(item => item.tipo === 'hito');
+    const units = timeline.items.items.filter(item => item.tipo === 'unidad-temporal');
     const bigBang = events.find(item => item.id === 1);
 
     assert.equal(events.length, 25);
+    assert.equal(units.length, 50);
+    assert.deepEqual(timeline.groups.items.map(group => group.id), ['eones', 'eras', 'periodos', 'epocas', 'edades', 'hitos']);
     assert.match(bigBang.content, /Big Bang/);
     assert.equal(bigBang.title, 'El Big Bang (Origen del Universo)');
     assert.equal(typeof bigBang.start, 'number');
     assert.equal(bigBang.start, -13800000000);
     assert.equal(timeline.options.zoomable, true);
     assert.equal(timeline.options.moveable, true);
+    assert.ok(units.some(item => item.content === 'Hádico' && item.group === 'eones'));
+    assert.ok(units.some(item => item.content === 'Criogénico' && item.group === 'periodos'));
+    assert.ok(units.some(item => item.content === 'Jurásico' && item.group === 'periodos'));
+    assert.ok(units.some(item => item.content === 'Holoceno' && item.group === 'epocas'));
+    assert.ok(units.some(item => item.content === 'Meghalayense' && item.group === 'edades'));
+    assert.ok(units.every(item => item.end > item.start && item.style.includes('background-color:')));
+    for (const group of ['eones', 'eras', 'periodos', 'epocas', 'edades']) {
+        const intervals = units.filter(item => item.group === group).sort((a, b) => a.start - b.start);
+        for (let index = 1; index < intervals.length; index++) {
+            assert.equal(intervals[index - 1].end, intervals[index].start, `${group} boundaries should be contiguous`);
+        }
+    }
 
     const touchStart = timeline.container.listeners.touchstart;
     const touchMove = timeline.container.listeners.touchmove;
@@ -149,7 +164,7 @@ test('loads timeline entries with numeric dates and enables two-finger zoom', as
 
 test('shows an event article when its timeline entry is selected', async () => {
     const { document, timeline, requests } = await createApp();
-    const event = timeline.items.items.find(item => item.id === 1);
+    const event = timeline.items.items.find(item => item.tipo === 'hito' && item.id === 1);
 
     await timeline.listeners.select({ items: [event.id] });
     await Promise.all(requests);
@@ -157,4 +172,12 @@ test('shows an event article when its timeline entry is selected', async () => {
     assert.equal(document.getElementById('modal-lectura').style.display, 'block');
     assert.match(document.getElementById('contenido-markdown').innerHTML, /El Big Bang \(Origen del Universo\)/);
     assert.match(document.getElementById('contenido-markdown').innerHTML, /Radiación Cósmica de Fondo/);
+});
+
+test('selecting a geological timescale unit does not open an article', async () => {
+    const { document, timeline } = await createApp();
+    const eon = timeline.items.items.find(item => item.content === 'Hádico');
+
+    timeline.listeners.select({ items: [eon.id] });
+    assert.equal(document.getElementById('modal-lectura').style.display, undefined);
 });
