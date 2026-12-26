@@ -2,16 +2,14 @@ let datosGlobales = [];
 let timeline;
 let itemsDataset = new vis.DataSet();
 
-const grupos = new vis.DataSet([
-    { id: 'eones', content: 'Eones' },
-    { id: 'eras', content: 'Eras' },
-    { id: 'periodos', content: 'Períodos' },
-    { id: 'epocas', content: 'Épocas' },
-    { id: 'edades', content: 'Edades' },
-    { id: 'hitos', content: 'Hitos' }
-]);
-
 const anioActual = new Date().getFullYear();
+const categoriasTemporales = [
+    { id: 'eones', nombre: 'Eones' },
+    { id: 'eras', nombre: 'Eras' },
+    { id: 'periodos', nombre: 'Períodos' },
+    { id: 'epocas', nombre: 'Épocas' },
+    { id: 'edades', nombre: 'Edades' }
+];
 const unidadesTemporales = [
     { id: 'hadico', grupo: 'eones', nombre: 'Hádico', inicio: -4567000000, fin: -4000000000, color: '#78350f' },
     { id: 'arcaico', grupo: 'eones', nombre: 'Arcaico', inicio: -4000000000, fin: -2500000000, color: '#166534' },
@@ -69,6 +67,25 @@ const unidadesTemporales = [
     { id: 'meghalayense', grupo: 'edades', nombre: 'Meghalayense', inicio: -4200, fin: anioActual, color: '#22c55e' }
 ];
 
+const grupos = new vis.DataSet([
+    ...categoriasTemporales.map((categoria, orden) => ({
+        id: categoria.id,
+        content: categoria.nombre,
+        title: 'Pulsa para ocultar o mostrar esta escala',
+        order: orden,
+        showNested: true,
+        nestedGroups: unidadesTemporales
+            .filter(unidad => unidad.grupo === categoria.id)
+            .map(unidad => `unidad-${unidad.id}`)
+    })),
+    ...unidadesTemporales.map((unidad, orden) => ({
+        id: `unidad-${unidad.id}`,
+        content: unidad.nombre,
+        order: orden
+    })),
+    { id: 'hitos', content: 'Hitos', order: categoriasTemporales.length }
+]);
+
 function formatearAnio(anio) {
     const num = Number(anio);
     const abs = Math.abs(num);
@@ -125,7 +142,7 @@ function renderizarTimeline(datos) {
     }));
     const unidadesFormateadas = unidadesTemporales.map(unidad => ({
         id: `tiempo-${unidad.id}`,
-        group: unidad.grupo,
+        group: `unidad-${unidad.id}`,
         tipo: 'unidad-temporal',
         content: unidad.nombre,
         title: `${unidad.nombre}: ${formatearAnio(unidad.inicio)} – ${formatearAnio(unidad.fin)}`,

@@ -128,21 +128,26 @@ test('loads timeline entries with numeric dates and enables two-finger zoom', as
 
     assert.equal(events.length, 36);
     assert.equal(units.length, 50);
-    assert.deepEqual(timeline.groups.items.map(group => group.id), ['eones', 'eras', 'periodos', 'epocas', 'edades', 'hitos']);
+    const categoryGroups = timeline.groups.items.filter(group => ['eones', 'eras', 'periodos', 'epocas', 'edades'].includes(group.id));
+    assert.deepEqual(categoryGroups.map(group => group.id), ['eones', 'eras', 'periodos', 'epocas', 'edades']);
+    assert.ok(categoryGroups.every(group => group.showNested && group.nestedGroups.length > 0));
+    assert.ok(categoryGroups.every(group => /ocultar o mostrar/.test(group.title)));
+    assert.equal(timeline.groups.items.find(group => group.id === 'hitos').content, 'Hitos');
     assert.match(bigBang.content, /Big Bang/);
     assert.equal(bigBang.title, 'El Big Bang (Origen del Universo)');
     assert.equal(typeof bigBang.start, 'number');
     assert.equal(bigBang.start, -13800000000);
     assert.equal(timeline.options.zoomable, true);
     assert.equal(timeline.options.moveable, true);
-    assert.ok(units.some(item => item.content === 'Hádico' && item.group === 'eones'));
-    assert.ok(units.some(item => item.content === 'Criogénico' && item.group === 'periodos'));
-    assert.ok(units.some(item => item.content === 'Jurásico' && item.group === 'periodos'));
-    assert.ok(units.some(item => item.content === 'Holoceno' && item.group === 'epocas'));
-    assert.ok(units.some(item => item.content === 'Meghalayense' && item.group === 'edades'));
+    assert.ok(units.some(item => item.content === 'Hádico' && item.group === 'unidad-hadico'));
+    assert.ok(units.some(item => item.content === 'Criogénico' && item.group === 'unidad-criogenico'));
+    assert.ok(units.some(item => item.content === 'Jurásico' && item.group === 'unidad-jurasico'));
+    assert.ok(units.some(item => item.content === 'Holoceno' && item.group === 'unidad-holoceno'));
+    assert.ok(units.some(item => item.content === 'Meghalayense' && item.group === 'unidad-meghalayense'));
     assert.ok(units.every(item => item.end > item.start && item.style.includes('background-color:')));
     for (const group of ['eones', 'eras', 'periodos', 'epocas', 'edades']) {
-        const intervals = units.filter(item => item.group === group).sort((a, b) => a.start - b.start);
+        const nestedGroups = categoryGroups.find(item => item.id === group).nestedGroups;
+        const intervals = units.filter(item => nestedGroups.includes(item.group)).sort((a, b) => a.start - b.start);
         for (let index = 1; index < intervals.length; index++) {
             assert.equal(intervals[index - 1].end, intervals[index].start, `${group} boundaries should be contiguous`);
         }
@@ -212,6 +217,8 @@ test('shows geological divisions in the timeline without adding them to the era 
 
     const { timeline } = await createApp();
     for (const group of ['eones', 'eras', 'periodos', 'epocas', 'edades']) {
-        assert.ok(timeline.groups.items.some(item => item.id === group), `${group} lane should be in the timeline`);
+        const groupItem = timeline.groups.items.find(item => item.id === group);
+        assert.ok(groupItem, `${group} lane should be in the timeline`);
+        assert.ok(groupItem.nestedGroups.length > 0, `${group} lane should be collapsible`);
     }
 });
