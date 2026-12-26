@@ -24,6 +24,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Test site content and interactions
+        run: node --test tests/app.test.js
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:

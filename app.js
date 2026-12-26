@@ -2,36 +2,40 @@ let datosGlobales = [];
 let timeline;
 let itemsDataset = new vis.DataSet();
 
-// Único grupo activo: Historia (engloba la historia cósmica, natural y humana)
 const grupos = new vis.DataSet([
     { id: 'Historia', content: 'Historia' }
 ]);
 
-// Formatea años astronómicos (ej: -13800000000 -> "13.800 M años a.C.")
 function formatearAnio(anio) {
-    const abs = Math.abs(anio);
-    if (anio === 0) return 'Año 0';
-    const sufijo = anio < 0 ? ' a.C.' : ' d.C.';
+    const num = Number(anio);
+    const abs = Math.abs(num);
+    if (num === 0) return 'Año 0';
+    const sufijo = num < 0 ? ' a.C.' : ' d.C.';
 
     if (abs >= 1e9) {
-        return (abs / 1e9).toLocaleString('es-ES', { maximumFractionDigits: 2 }) + ' mil M años' + sufijo;
+        return (abs / 1e9).toLocaleString('es-ES', { maximumFractionDigits: 2 }) + ' mil M' + sufijo;
     }
     if (abs >= 1e6) {
-        return (abs / 1e6).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' M años' + sufijo;
+        return (abs / 1e6).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' M' + sufijo;
     }
     if (abs >= 10000) {
-        return Math.round(abs).toLocaleString('es-ES') + ' años' + sufijo;
+        return Math.round(abs).toLocaleString('es-ES') + sufijo;
     }
     return Math.round(abs) + sufijo;
 }
 
 async function iniciar() {
     try {
-        const respuesta = await fetch('datos.json');
+        // Evitamos caché antigua del navegador con un parámetro de versión
+        const respuesta = await fetch('datos.json?v=' + Date.now());
+        if (!respuesta.ok) throw new Error('HTTP ' + respuesta.status);
         const todos = await respuesta.json();
         datosGlobales = todos.filter(item => item.categoria === 'Historia');
     } catch (error) {
         console.error("Error cargando datos.json:", error);
+        document.getElementById('historigrama').innerHTML =
+            '<p style="padding:2rem; color:#991b1b;">Error al cargar datos.json. Verifica que el archivo esté en la misma carpeta.</p>';
+        return;
     }
     renderizarTimeline(datosGlobales);
 }
@@ -41,8 +45,8 @@ function renderizarTimeline(datos) {
         id: item.id,
         group: 'Historia',
         content: `${item.titulo}${item.archivo_md ? ' ↗' : ''}`,
-        start: item.inicio_anio,
-        end: item.fin_anio !== null && item.fin_anio !== undefined ? item.fin_anio : undefined,
+        start: Number(item.inicio_anio),
+        end: (item.fin_anio !== null && item.fin_anio !== undefined) ? Number(item.fin_anio) : undefined,
         className: item.estilo || 'historia',
         datosOriginales: item
     }));
@@ -53,19 +57,22 @@ function renderizarTimeline(datos) {
     if (!timeline) {
         const contenedor = document.getElementById('historigrama');
         const opciones = {
-            // Escala numérica pura en años: soporta desde -14.000.000.000 hasta +3000 sin límites de Date()
+            start: -14000000000,
+            end: 2100,
             min: -14500000000,
             max: 2500,
-            zoomMin: 1, // Permite hacer zoom hasta 1 año de resolución
+            zoomMin: 1,
             zoomMax: 17000000000,
+            zoomable: true,
+            moveable: true,
             orientation: 'top',
             showCurrentTime: false,
             margin: { item: 10, axis: 8 },
             format: {
-                minorLabels: function(date, scale, step) {
+                minorLabels: function(date) {
                     return formatearAnio(date.valueOf());
                 },
-                majorLabels: function(date, scale, step) {
+                majorLabels: function(date) {
                     return formatearAnio(date.valueOf());
                 }
             }
@@ -78,7 +85,48 @@ function renderizarTimeline(datos) {
                 abrirFichaDetalle(seleccionado.datosOriginales);
             }
         });
+
+        activarPinchZoomTactil(contenedor);
     }
+}
+
+// Soporte nativo de pellizco con dos dedos (Pinch-to-Zoom) para tablets y móviles
+function activarPinchZoomTactil(elemento) {
+    let distanciaInicial = null;
+
+    elemento.addEventListener('touchstart', function(e) {
+        if (e.touches.length === 2) {
+            distanciaInicial = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+            );
+        }
+    }, { passive: true });
+
+    elemento.addEventListener('touchmove', function(e) {
+        if (e.touches.length === 2 && distanciaInicial) {
+            e.preventDefault();
+            const distanciaActual = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+            );
+            const delta = distanciaActual - distanciaInicial;
+
+            if (Math.abs(delta) > 12) {
+                const factor = Math.min(Math.abs(delta) / 180, 0.35);
+                if (delta > 0) {
+                    timeline.zoomIn(factor);
+                } else {
+                    timeline.zoomOut(factor);
+                }
+                distanciaInicial = distanciaActual;
+            }
+        }
+    }, { passive: false });
+
+    elemento.addEventListener('touchend', function() {
+        distanciaInicial = null;
+    });
 }
 
 async function abrirFichaDetalle(hito) {
@@ -111,7 +159,6 @@ async function abrirFichaDetalle(hito) {
     }
 }
 
-// Saltos rápidos de zoom por época para explorar cómodamente los 13.800 millones de años
 document.getElementById('filtro-era').addEventListener('change', (e) => {
     const val = e.target.value;
     if (val === 'todo') timeline.setWindow(-14000000000, 2100);
@@ -125,7 +172,6 @@ document.getElementById('zoom-in').onclick = () => timeline.zoomIn(0.5);
 document.getElementById('zoom-out').onclick = () => timeline.zoomOut(0.5);
 document.getElementById('zoom-fit').onclick = () => timeline.fit();
 
-// Imprimir compendio DIN A4
 document.getElementById('btn-imprimir').addEventListener('click', () => {
     document.body.classList.remove('imprimiendo-articulo');
     const lista = document.getElementById('lista-impresion');
