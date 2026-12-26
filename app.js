@@ -67,6 +67,63 @@ const unidadesTemporales = [
     { id: 'meghalayense', grupo: 'edades', nombre: 'Meghalayense', inicio: -4200, fin: anioActual, color: '#22c55e' }
 ];
 
+const descripcionesTemporales = {
+    hadico: 'Del griego Hádēs, «inframundo»: evoca la Tierra primitiva, muy caliente y bombardeada por meteoritos. Comienza con la formación del planeta y termina, según el límite convencional, cuando ya se conservan las primeras rocas de la corteza.',
+    arcaico: 'Del griego archaîos, «antiguo»: alude a las rocas y formas de vida más antiguas que se conocen. Se inicia al estabilizarse parte de la corteza y cede paso al Proterozoico en un límite cronológico, sin un único acontecimiento mundial.',
+    proterozoico: 'Del griego próteros, «anterior», y zōḗ, «vida»: describe la vida temprana, sobre todo microbiana. Empieza con la división convencional de 2.500 millones de años y termina en la base del Cámbrico, marcada por una gran diversificación de fósiles.',
+    fanerozoico: 'Del griego phanerós, «visible», y zōḗ, «vida»: recibe el nombre por la abundancia de fósiles reconocibles. Comienza con la expansión de organismos con partes duras en el Cámbrico y continúa hasta hoy.',
+
+    eoarcaico: '«Eo-» viene del griego ēṓs, «aurora», y «arcaico» de archaîos, «antiguo»: es la etapa más temprana del Arcaico. Sus límites son cronológicos y los registros conservados de la corteza son escasos.',
+    paleoarcaico: 'Del griego palaiós, «antiguo», más «arcaico»: significa la parte antigua del Arcaico. Se distingue por los registros tempranos de vida microbiana; su comienzo y fin son límites convencionales de la escala.',
+    mesoarcaico: 'Del griego mésos, «medio», y archaîos, «antiguo»: designa la parte media del Arcaico. Sus límites ordenan cambios geológicos y biológicos que no ocurrieron como un único evento global.',
+    neoarcaico: 'Del griego néos, «nuevo», y archaîos, «antiguo»: es la parte final del Arcaico. Termina al comenzar el Proterozoico, en un límite establecido por la escala geológica.',
+    paleoproterozoico: '«Paleo-» significa «antiguo»; Proterozoico combina próteros, «anterior», y zōḗ, «vida». Incluye la Gran Oxidación y varias glaciaciones; termina al inicio del Mesoproterozoico.',
+    mesoproterozoico: 'Del griego mésos, «medio», y próteros, «anterior»: es la parte media del Proterozoico. Sus límites son subdivisiones cronológicas; durante este intervalo se desarrollaron los continentes y la vida eucariota.',
+    neoproterozoico: 'Del griego néos, «nuevo», y próteros, «anterior»: es la etapa final del Proterozoico. Incluye grandes glaciaciones y los primeros organismos complejos; termina al comenzar el Fanerozoico.',
+    paleozoico: 'Del griego palaiós, «antiguo», y zōḗ, «vida»: significa «vida antigua». Comienza con la diversificación cámbrica y termina con la extinción masiva del final del Pérmico.',
+    mesozoico: 'Del griego mésos, «medio», y zōḗ, «vida»: significa «vida intermedia». Empieza tras la extinción del Pérmico y termina con la extinción del límite Cretácico-Paleógeno, hace unos 66 millones de años.',
+    cenozoico: 'Del griego kainós, «nuevo», y zōḗ, «vida»: significa «vida nueva». Comienza tras la extinción que acabó con los dinosaurios no avianos y continúa hasta el presente.',
+
+    siderico: 'Del griego sídēros, «hierro»: alude a los depósitos de hierro formados en los océanos antiguos. Su límite inicial coincide con una convención cronológica; termina cuando esos depósitos dejan de dominar el registro.',
+    riacico: 'Del griego rhyax, «corriente de lava»: el nombre alude a la intensa actividad volcánica asociada a este intervalo. Sus límites son cronológicos y no corresponden a un único episodio volcánico global.',
+    orosirico: 'Del griego orosira, «cordillera»: hace referencia a episodios de formación de montañas registrados en rocas de esta edad. Termina en un límite convencional dentro del Proterozoico temprano.',
+    estaterico: 'Del griego statherós, «estable»: alude a la estabilización de amplias zonas de corteza continental. Sus fechas delimitan una etapa geológica, no un cambio instantáneo en todo el planeta.',
+    calimico: 'Del griego kálymma, «cubierta»: se refiere a la expansión de cubiertas sedimentarias sobre antiguos cratones. Empieza y termina en límites establecidos para ordenar el Proterozoico medio.',
+    ectasico: 'Del griego éktasis, «extensión»: alude a la expansión de plataformas continentales cubiertas por sedimentos. Su fin es un límite cronológico convencional.',
+    stenico: 'Del griego stenós, «estrecho»: describe cinturones metamórficos estrechos asociados a la formación de Rodinia. Termina al comenzar el Tónico.',
+    tonico: 'Del griego tónos, «tensión» o «estiramiento»: alude a la extensión y fragmentación de Rodinia hacia el final del intervalo. Su límite final precede a las grandes glaciaciones del Criogénico.',
+    criogenico: 'Del griego krýos, «hielo», y génesis, «origen»: recibe su nombre por las glaciaciones extremas, posiblemente globales. Termina al retirarse esos hielos y comenzar el Ediacárico.',
+    ediacarico: 'Nombrado por las colinas de Ediacara, en Australia, donde se hallaron fósiles característicos. Comienza tras las glaciaciones criogénicas y termina en el límite convencional con el Cámbrico.',
+    cambrico: 'Cambria es el nombre latino de Gales, donde se estudiaron estas rocas. Comienza con la aparición abundante de fósiles con partes duras y termina al iniciar el Ordovícico.',
+    ordovicico: 'Nombrado por los Ordovices, antiguo pueblo celta de Gales. Termina con una extinción masiva asociada a glaciación y descenso del nivel del mar.',
+    silurico: 'Toma su nombre de los Silures, pueblo celta de Gales. Finaliza en un límite geológico marcado por cambios en los mares y la vida, antes del Devónico.',
+    devonico: 'Nombrado por Devon, región del suroeste de Inglaterra donde se estudiaron sus estratos. Termina tras varias crisis biológicas del Devónico tardío.',
+    carbonifero: 'Del latín carbo, «carbón», y ferre, «llevar»: significa «portador de carbón» por sus extensos depósitos de carbón. Termina en el límite convencional con el Pérmico.',
+    permico: 'Nombrado por la región de Perm, en Rusia, donde se describieron sus rocas. Acaba con la mayor extinción masiva conocida, que marca el límite con el Triásico.',
+    triasico: 'Del alemán Trias, «tríada», por la división de sus estratos en tres conjuntos en Europa central. Comienza tras la extinción pérmica y termina con la extinción del límite Triásico-Jurásico.',
+    jurasico: 'Nombrado por los montes Jura, entre Francia y Suiza, donde afloran rocas de esta edad. Comienza tras la crisis Triásico-Jurásico y termina al iniciarse el Cretácico.',
+    cretacico: 'Del latín creta, «tiza», por los depósitos de creta característicos de sus rocas. Termina con la extinción del límite Cretácico-Paleógeno, asociada al impacto de un asteroide.',
+    paleogeno: 'Del griego palaiós, «antiguo», y génesis, «origen»: alude al origen de muchos grupos modernos de mamíferos y aves. Comienza tras la extinción Cretácico-Paleógeno y termina al empezar el Neógeno.',
+    neogeno: 'Del griego néos, «nuevo», y génesis, «origen»: señala la expansión de faunas y floras de aspecto moderno. Termina al comenzar el Cuaternario y las glaciaciones del hemisferio norte.',
+    cuaternario: 'Del latín quaternarius, «de cuatro en cuatro»: es el «cuarto» intervalo de una clasificación histórica de la Tierra. Comienza con ciclos de glaciación y continúa hasta hoy.',
+
+    paleoceno: 'Del griego palaiós, «antiguo», y kainós, «nuevo»: literalmente, «antiguo reciente». Empieza tras la extinción Cretácico-Paleógeno y termina al comenzar el Eoceno.',
+    eoceno: 'Del griego ēṓs, «aurora», y kainós, «nuevo»: «aurora de lo reciente», por la aparición de muchos grupos modernos. Termina con un enfriamiento global y el inicio del Oligoceno.',
+    oligoceno: 'Del griego olígos, «poco», y kainós, «nuevo»: «poco reciente», nombre histórico relacionado con la proporción de especies modernas. Termina al comenzar el Mioceno.',
+    mioceno: 'Del griego meíōn, «menos», y kainós, «nuevo»: «menos reciente», en comparación con el Plioceno. Termina al comenzar este último, dentro de una tendencia de enfriamiento y aridificación.',
+    plioceno: 'Del griego pleíōn, «más», y kainós, «nuevo»: «más reciente», por la mayor presencia de especies emparentadas con las actuales. Termina con el inicio de las glaciaciones cuaternarias.',
+    pleistoceno: 'Del griego pleîstos, «máximo», y kainós, «nuevo»: «lo más reciente» según una nomenclatura histórica. Se caracteriza por ciclos glaciales y termina al retirarse la última gran glaciación.',
+    holoceno: 'Del griego hólos, «todo», y kainós, «nuevo»: «totalmente reciente». Comienza al final de la última glaciación, hace unos 11.700 años, y es la época actual.',
+
+    gelasiano: 'Nombrado por Gela, localidad de Sicilia, Italia, donde se definió su estratotipo. Empieza en la base del Cuaternario y termina al comenzar el Calabriano.',
+    calabriano: 'Toma su nombre de Calabria, región del sur de Italia con depósitos marinos característicos. Termina en el límite con el Chibaniano, definido mediante registros estratigráficos.',
+    chibaniano: 'Nombrado por la prefectura de Chiba, Japón, donde se encuentra su estratotipo. Comienza hace unos 774.000 años y termina hace unos 129.000, en un límite paleoclimático.',
+    'pleistoceno-superior': '«Superior» indica la parte alta o más reciente de los estratos del Pleistoceno; es una denominación aproximada en esta escala. Termina con el fin de la última glaciación y el comienzo del Holoceno.',
+    greenlandiense: 'Nombrado por Groenlandia, cuyos testigos de hielo conservan el registro de su inicio. Comienza hace unos 11.700 años, al terminar la última glaciación, y acaba con el enfriamiento de hace unos 8.200 años.',
+    northgrippiense: 'Nombrado por el proyecto de testigos de hielo North Greenland Ice Core Project (NorthGRIP). Comienza con el enfriamiento de hace unos 8.200 años y termina con el evento climático de hace unos 4.200 años.',
+    meghalayense: 'Nombrado por Meghalaya, estado de India, donde estalagmitas registran cambios del monzón. Comienza durante la sequía de hace unos 4.200 años y continúa hasta hoy.'
+};
+
 const grupos = new vis.DataSet([
     ...categoriasTemporales.map((categoria, orden) => ({
         id: categoria.id,
@@ -95,6 +152,24 @@ function alternarVisibilidadEscala(idGrupo) {
         ...grupo.nestedGroups.map(id => ({ id, visible: mostrar })),
         { id: idGrupo, showNested: mostrar }
     ]);
+
+    const unidades = unidadesTemporales.filter(unidad => unidad.grupo === idGrupo);
+    if (mostrar) {
+        itemsDataset.remove(unidades.map(unidad => `resumen-tiempo-${unidad.id}`));
+    } else {
+        itemsDataset.add(unidades.map(unidad => ({
+            id: `resumen-tiempo-${unidad.id}`,
+            group: idGrupo,
+            tipo: 'resumen-temporal',
+            content: '',
+            title: '',
+            start: unidad.inicio,
+            end: unidad.fin,
+            type: 'range',
+            className: 'resumen-temporal',
+            style: `background-color: ${unidad.color}; border-color: ${unidad.color};`
+        })));
+    }
 }
 
 function formatearAnio(anio) {
@@ -155,8 +230,10 @@ function renderizarTimeline(datos) {
         id: `tiempo-${unidad.id}`,
         group: `unidad-${unidad.id}`,
         tipo: 'unidad-temporal',
+        datosTemporales: unidad,
+        descripcion: descripcionesTemporales[unidad.id],
         content: unidad.nombre,
-        title: `${unidad.nombre}: ${formatearAnio(unidad.inicio)} – ${formatearAnio(unidad.fin)}`,
+        title: `${unidad.nombre}: ${formatearAnio(unidad.inicio)} – ${formatearAnio(unidad.fin)}. ${descripcionesTemporales[unidad.id]}`,
         start: unidad.inicio,
         end: unidad.fin,
         type: 'range',
@@ -222,6 +299,9 @@ function renderizarTimeline(datos) {
                 const seleccionado = itemsDataset.get(props.items[0]);
                 if (seleccionado.tipo === 'hito') {
                     return abrirFichaDetalle(seleccionado.datosOriginales);
+                }
+                if (seleccionado.tipo === 'unidad-temporal') {
+                    return abrirFichaUnidadTemporal(seleccionado.datosTemporales);
                 }
             }
         });
@@ -297,6 +377,21 @@ async function abrirFichaDetalle(hito) {
     } else {
         contenedorMd.innerHTML = cabecera + `<p><em>Entrada cronológica sin artículo extendido adicional.</em></p>`;
     }
+}
+
+function abrirFichaUnidadTemporal(unidad) {
+    const modal = document.getElementById('modal-lectura');
+    const contenedor = document.getElementById('contenido-markdown');
+    const categoria = categoriasTemporales.find(item => item.id === unidad.grupo);
+
+    modal.style.display = 'block';
+    contenedor.innerHTML = `
+        <div style="font-family: sans-serif; font-size: 0.85rem; color: #57534e; text-transform: uppercase;">
+            ${categoria.nombre} · ${formatearAnio(unidad.inicio)} — ${formatearAnio(unidad.fin)}
+        </div>
+        <h1 style="margin-top: 0.2rem; border-bottom: 1px solid #d6d3d1; padding-bottom: 0.5rem;">${unidad.nombre}</h1>
+        <p><strong>Origen del nombre y límites:</strong> ${descripcionesTemporales[unidad.id]}</p>
+    `;
 }
 
 document.getElementById('filtro-era').addEventListener('change', (e) => {

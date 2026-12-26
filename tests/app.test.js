@@ -51,6 +51,11 @@ class FakeDataSet {
             if (current) Object.assign(current, item);
         }
     }
+
+    remove(ids) {
+        const removed = new Set(ids);
+        this.items = this.items.filter(item => !removed.has(item.id));
+    }
 }
 
 async function createApp() {
@@ -161,6 +166,7 @@ test('loads timeline entries with numeric dates and enables two-finger zoom', as
     assert.ok(units.some(item => item.content === 'Holoceno' && item.group === 'unidad-holoceno'));
     assert.ok(units.some(item => item.content === 'Meghalayense' && item.group === 'unidad-meghalayense'));
     assert.ok(units.every(item => item.end > item.start && item.style.includes('background-color:')));
+    assert.ok(units.every(item => item.descripcion.length > 0 && item.title.includes(item.descripcion)));
     for (const group of ['eones', 'eras', 'periodos', 'epocas', 'edades']) {
         const nestedGroups = categoryGroups.find(item => item.id === group).nestedGroups;
         const intervals = units.filter(item => nestedGroups.includes(item.group)).sort((a, b) => a.start - b.start);
@@ -196,12 +202,15 @@ test('shows an event article when its timeline entry is selected', async () => {
     assert.match(document.getElementById('contenido-markdown').innerHTML, /Radiación Cósmica de Fondo/);
 });
 
-test('selecting a geological timescale unit does not open an article', async () => {
+test('selecting a geological timescale unit shows its dates and description', async () => {
     const { document, timeline } = await createApp();
     const eon = timeline.items.items.find(item => item.content === 'Hádico');
 
     timeline.listeners.select({ items: [eon.id] });
-    assert.equal(document.getElementById('modal-lectura').style.display, undefined);
+    assert.equal(document.getElementById('modal-lectura').style.display, 'block');
+    assert.match(document.getElementById('contenido-markdown').innerHTML, /Origen del nombre y límites/);
+    assert.match(document.getElementById('contenido-markdown').innerHTML, /inframundo/);
+    assert.match(document.getElementById('contenido-markdown').innerHTML, /mil M a\.C\./);
 });
 
 test('loads the ancient-history entries and renders the Pangea map link', async () => {
@@ -263,6 +272,10 @@ test('scale heading buttons toggle their colored rows with touch-sized controls'
         });
         assert.equal(group.showNested, false);
         assert.ok(group.nestedGroups.every(childId => timeline.groups.get(childId).visible === false));
+        const compactItemIds = new Set(group.nestedGroups.map(childId => `resumen-tiempo-${childId.replace('unidad-', '')}`));
+        const compactItems = timeline.items.items.filter(item => compactItemIds.has(item.id));
+        assert.equal(compactItems.length, group.nestedGroups.length);
+        assert.ok(compactItems.every(item => item.content === '' && item.title === '' && item.type === 'range' && /background-color:/.test(item.style)));
 
         const collapsedButton = timeline.options.groupTemplate(group);
         assert.equal(collapsedButton.attributes['aria-expanded'], 'false');
@@ -272,5 +285,6 @@ test('scale heading buttons toggle their colored rows with touch-sized controls'
         });
         assert.equal(group.showNested, true);
         assert.ok(group.nestedGroups.every(childId => timeline.groups.get(childId).visible === true));
+        assert.equal(timeline.items.items.some(item => compactItemIds.has(item.id)), false);
     }
 });

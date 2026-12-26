@@ -135,6 +135,18 @@ button:hover { background: #f5f5f4; }
     white-space: nowrap;
 }
 
+.vis-item.resumen-temporal {
+    height: 4px !important;
+    min-height: 4px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.vis-item.resumen-temporal .vis-item-content {
+    display: none;
+}
+
 .vis-item.historia { background-color: var(--fondo-historia); border-color: var(--acento-historia); color: var(--acento-historia); }
 .vis-item.geologia { background-color: var(--fondo-geografia); border-color: var(--acento-geologia); color: var(--acento-geografia); }
 .vis-item.cosmo { background-color: var(--fondo-cosmo); border-color: var(--acento-cosmo); color: var(--acento-cosmo); }
