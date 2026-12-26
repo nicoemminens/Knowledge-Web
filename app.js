@@ -45,6 +45,7 @@ function renderizarTimeline(datos) {
         id: item.id,
         group: 'Historia',
         content: `${item.titulo}${item.archivo_md ? ' ↗' : ''}`,
+        title: item.titulo,
         start: Number(item.inicio_anio),
         end: (item.fin_anio !== null && item.fin_anio !== undefined) ? Number(item.fin_anio) : undefined,
         className: item.estilo || 'historia',

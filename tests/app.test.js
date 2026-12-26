@@ -122,6 +122,7 @@ test('loads timeline entries with numeric dates and enables two-finger zoom', as
 
     assert.equal(events.length, 25);
     assert.match(bigBang.content, /Big Bang/);
+    assert.equal(bigBang.title, 'El Big Bang (Origen del Universo)');
     assert.equal(typeof bigBang.start, 'number');
     assert.equal(bigBang.start, -13800000000);
     assert.equal(timeline.options.zoomable, true);
