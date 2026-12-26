@@ -25,8 +25,6 @@
                 <option value="Historia">Historia</option>
                 <option value="Geografía">Geografía</option>
             </select>
-            <button id="btn-nuevo">+ Nueva Entrada</button>
-            <button id="btn-descargar-json" title="Descargar archivo datos.json actualizado">Guardar JSON</button>
             <button id="btn-imprimir" class="btn-tinta">Imprimir / PDF (DIN A4)</button>
         </div>
     </header>
@@ -63,44 +61,6 @@
                 <span class="cerrar" id="cerrar-lectura">&times;</span>
             </div>
             <article id="contenido-markdown"></article>
-        </div>
-    </div>
-
-    <!-- Modal para añadir conocimiento manualmente -->
-    <div id="modal-formulario" class="modal no-print">
-        <div class="modal-contenido">
-            <span class="cerrar" id="cerrar-formulario">&times;</span>
-            <h2>Registrar Nueva Entrada</h2>
-            <form id="form-nuevo-hito">
-                <label>Título del acontecimiento o fenómeno:</label>
-                <input type="text" id="titulo" required placeholder="Ej: Tratado de Tordesillas">
-
-                <div class="fila-form">
-                    <div>
-                        <label>Fecha de inicio (AAAA-MM-DD):</label>
-                        <input type="text" id="inicio" required placeholder="1494-06-07 (o -0753-04-21)">
-                    </div>
-                    <div>
-                        <label>Fecha de fin (Opcional):</label>
-                        <input type="text" id="fin" placeholder="Dejar vacío si es fecha puntual">
-                    </div>
-                </div>
-                <small>Para fechas antes de Cristo (a.C.), antepón un signo menos al año con 4 dígitos (ej. <code>-0323-06-11</code>).</small>
-
-                <label>Materia:</label>
-                <select id="categoria">
-                    <option value="Historia">Historia</option>
-                    <option value="Geografía">Geografía</option>
-                </select>
-
-                <label>Síntesis (Aparecerá en la ficha y en el resumen DIN A4):</label>
-                <textarea id="resumen" rows="3" required placeholder="Resumen conciso de 2 o 3 líneas..."></textarea>
-
-                <label>Ruta al archivo Markdown (Opcional):</label>
-                <input type="text" id="archivo_md" placeholder="Ej: articulos/tratado-tordesillas.md">
-
-                <button type="submit" class="btn-tinta">Incorporar al Atlas</button>
-            </form>
         </div>
     </div>
 

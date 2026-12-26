@@ -96,34 +96,6 @@ document.getElementById('filtro-categoria').addEventListener('change', (e) => {
     renderizarTimeline(filtrados);
 });
 
-document.getElementById('form-nuevo-hito').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const nuevaEntrada = {
-        id: Date.now(),
-        titulo: document.getElementById('titulo').value.trim(),
-        inicio: document.getElementById('inicio').value.trim(),
-        fin: document.getElementById('fin').value.trim() || null,
-        categoria: document.getElementById('categoria').value,
-        resumen: document.getElementById('resumen').value.trim(),
-        archivo_md: document.getElementById('archivo_md').value.trim() || null
-    };
-
-    datosGlobales.push(nuevaEntrada);
-    renderizarTimeline(datosGlobales);
-    document.getElementById('form-nuevo-hito').reset();
-    document.getElementById('modal-formulario').style.display = 'none';
-});
-
-document.getElementById('btn-descargar-json').addEventListener('click', () => {
-    const contenido = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(datosGlobales, null, 2));
-    const link = document.createElement('a');
-    link.setAttribute("href", contenido);
-    link.setAttribute("download", "datos.json");
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-});
-
 document.getElementById('btn-imprimir').addEventListener('click', () => {
     document.body.classList.remove('imprimiendo-articulo');
     const lista = document.getElementById('lista-impresion');
@@ -150,8 +122,6 @@ document.getElementById('btn-imprimir-articulo').addEventListener('click', () =>
     window.print();
 });
 
-document.getElementById('btn-nuevo').onclick = () => document.getElementById('modal-formulario').style.display = 'block';
 document.getElementById('cerrar-lectura').onclick = () => document.getElementById('modal-lectura').style.display = 'none';
-document.getElementById('cerrar-formulario').onclick = () => document.getElementById('modal-formulario').style.display = 'none';
 
 iniciar();
