@@ -86,6 +86,17 @@ const grupos = new vis.DataSet([
     { id: 'hitos', content: 'Hitos', order: categoriasTemporales.length }
 ]);
 
+function alternarVisibilidadEscala(idGrupo) {
+    const grupo = grupos.get(idGrupo);
+    if (!grupo?.nestedGroups) return;
+
+    const mostrar = !grupo.showNested;
+    grupos.update([
+        ...grupo.nestedGroups.map(id => ({ id, visible: mostrar })),
+        { id: idGrupo, showNested: mostrar }
+    ]);
+}
+
 function formatearAnio(anio) {
     const num = Number(anio);
     const abs = Math.abs(num);
@@ -170,6 +181,31 @@ function renderizarTimeline(datos) {
             orientation: 'top',
             showCurrentTime: false,
             margin: { item: 10, axis: 8 },
+            groupTemplate: grupo => {
+                if (!grupo.nestedGroups) {
+                    const etiqueta = document.createElement('span');
+                    etiqueta.textContent = grupo.content;
+                    return etiqueta;
+                }
+
+                const boton = document.createElement('button');
+                boton.type = 'button';
+                boton.className = 'control-escala';
+                boton.textContent = grupo.content;
+                boton.setAttribute('aria-expanded', String(grupo.showNested));
+                boton.setAttribute('aria-label', `${grupo.showNested ? 'Ocultar' : 'Mostrar'} ${grupo.content}`);
+
+                for (const evento of ['pointerdown', 'touchstart', 'mousedown']) {
+                    boton.addEventListener(evento, event => event.stopPropagation());
+                }
+                boton.addEventListener('click', event => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    alternarVisibilidadEscala(grupo.id);
+                });
+
+                return boton;
+            },
             format: {
                 minorLabels: function(date) {
                     return formatearAnio(date.valueOf());

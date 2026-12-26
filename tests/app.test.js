@@ -14,11 +14,17 @@ class FakeElement {
         this.listeners = {};
         this.style = {};
         this.innerHTML = '';
+        this.textContent = '';
+        this.attributes = {};
         this.classList = { add() {}, remove() {} };
     }
 
     addEventListener(event, listener, options) {
         this.listeners[event] = { listener, options };
+    }
+
+    setAttribute(name, value) {
+        this.attributes[name] = value;
     }
 }
 
@@ -38,6 +44,13 @@ class FakeDataSet {
     get(id) {
         return this.items.find(item => item.id === id);
     }
+
+    update(items) {
+        for (const item of items) {
+            const current = this.get(item.id);
+            if (current) Object.assign(current, item);
+        }
+    }
 }
 
 async function createApp() {
@@ -50,6 +63,9 @@ async function createApp() {
         getElementById(id) {
             if (!elements.has(id)) elements.set(id, new FakeElement(id));
             return elements.get(id);
+        },
+        createElement(tag) {
+            return new FakeElement(tag);
         }
     };
 
@@ -220,5 +236,41 @@ test('shows geological divisions in the timeline without adding them to the era 
         const groupItem = timeline.groups.items.find(item => item.id === group);
         assert.ok(groupItem, `${group} lane should be in the timeline`);
         assert.ok(groupItem.nestedGroups.length > 0, `${group} lane should be collapsible`);
+    }
+});
+
+test('scale heading buttons toggle their colored rows with touch-sized controls', async () => {
+    const { timeline } = await createApp();
+    for (const id of ['eones', 'eras', 'periodos', 'epocas', 'edades']) {
+        const group = timeline.groups.get(id);
+        const button = timeline.options.groupTemplate(group);
+        const stoppedEvents = [];
+
+        assert.equal(button.type, 'button');
+        assert.equal(button.attributes['aria-expanded'], 'true');
+        assert.match(button.attributes['aria-label'], new RegExp(`Ocultar ${group.content}`));
+
+        for (const eventName of ['pointerdown', 'touchstart', 'mousedown']) {
+            button.listeners[eventName].listener({
+                stopPropagation() { stoppedEvents.push(eventName); }
+            });
+        }
+        assert.deepEqual(stoppedEvents, ['pointerdown', 'touchstart', 'mousedown']);
+
+        button.listeners.click.listener({
+            preventDefault() {},
+            stopPropagation() { stoppedEvents.push('click'); }
+        });
+        assert.equal(group.showNested, false);
+        assert.ok(group.nestedGroups.every(childId => timeline.groups.get(childId).visible === false));
+
+        const collapsedButton = timeline.options.groupTemplate(group);
+        assert.equal(collapsedButton.attributes['aria-expanded'], 'false');
+        collapsedButton.listeners.click.listener({
+            preventDefault() {},
+            stopPropagation() { stoppedEvents.push('click'); }
+        });
+        assert.equal(group.showNested, true);
+        assert.ok(group.nestedGroups.every(childId => timeline.groups.get(childId).visible === true));
     }
 });
