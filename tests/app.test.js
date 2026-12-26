@@ -43,6 +43,7 @@ async function createApp() {
     const elements = new Map();
     const timelines = [];
     const errors = [];
+    const requests = [];
     const document = {
         body: { classList: { add() {}, remove() {} } },
         getElementById(id) {
@@ -75,9 +76,8 @@ async function createApp() {
         fit() {}
     }
 
-    const context = vm.createContext({
-        document,
-        fetch: async url => {
+    const fetch = url => {
+        const request = (async () => {
             const filename = path.join(root, String(url).split('?')[0]);
             try {
                 const content = await fs.readFile(filename, 'utf8');
@@ -89,7 +89,14 @@ async function createApp() {
             } catch {
                 return { ok: false, status: 404 };
             }
-        },
+        })();
+        requests.push(request);
+        return request;
+    };
+
+    const context = vm.createContext({
+        document,
+        fetch,
         marked: {
             parse: markdown => markdown
                 .replace(/^## (.+)$/gm, '<h2>$1</h2>')
@@ -105,14 +112,11 @@ async function createApp() {
         Number
     });
 
-    vm.runInContext(await source, context, { filename: 'app.js' });
-    for (let attempt = 0; attempt < 10 && timelines.length === 0; attempt++) {
-        await new Promise(resolve => setImmediate(resolve));
-    }
+    await vm.runInContext(await source, context, { filename: 'app.js' });
     assert.equal(errors.length, 0, 'app should load its data without errors');
     assert.equal(timelines.length, 1, 'app should create the timeline');
 
-    return { document, timeline: timelines[0] };
+    return { document, timeline: timelines[0], requests };
 }
 
 test('loads timeline entries with numeric dates and enables two-finger zoom', async () => {
@@ -144,15 +148,11 @@ test('loads timeline entries with numeric dates and enables two-finger zoom', as
 });
 
 test('shows an event article when its timeline entry is selected', async () => {
-    const { document, timeline } = await createApp();
+    const { document, timeline, requests } = await createApp();
     const event = timeline.items.items.find(item => item.id === 1);
 
-    timeline.listeners.select({ items: [event.id] });
-    for (let attempt = 0; attempt < 10; attempt++) {
-        const html = document.getElementById('contenido-markdown').innerHTML;
-        if (html.includes('Radiación Cósmica de Fondo')) break;
-        await new Promise(resolve => setImmediate(resolve));
-    }
+    await timeline.listeners.select({ items: [event.id] });
+    await Promise.all(requests);
 
     assert.equal(document.getElementById('modal-lectura').style.display, 'block');
     assert.match(document.getElementById('contenido-markdown').innerHTML, /El Big Bang \(Origen del Universo\)/);

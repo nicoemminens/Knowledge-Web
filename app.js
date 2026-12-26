@@ -83,7 +83,7 @@ function renderizarTimeline(datos) {
         timeline.on('select', function (props) {
             if (props.items.length > 0) {
                 const seleccionado = itemsDataset.get(props.items[0]);
-                abrirFichaDetalle(seleccionado.datosOriginales);
+                return abrirFichaDetalle(seleccionado.datosOriginales);
             }
         });
 
