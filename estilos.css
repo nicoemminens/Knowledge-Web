@@ -1,0 +1,290 @@
+
+:root {
+    --papel: #fcfbf9;
+    --papel-puro: #ffffff;
+    --tinta: #1c1917;
+    --tinta-suave: #57534e;
+    --borde: #d6d3d1;
+    --acento-historia: #7c2d12;
+    --fondo-historia: #ffedd5;
+    --acento-geografia: #14532d;
+    --fondo-geografia: #dcfce7;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    background-color: var(--papel);
+    color: var(--tinta);
+}
+
+header {
+    background: var(--papel-puro);
+    padding: 1rem 2rem;
+    border-bottom: 2px solid var(--tinta);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.titulo-bloque h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    margin: 0;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+}
+
+.subtitulo {
+    font-size: 0.85rem;
+    color: var(--tinta-suave);
+    font-style: italic;
+}
+
+.controles {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+button, select, input, textarea {
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--borde);
+    border-radius: 3px;
+    font-size: 0.88rem;
+    background: var(--papel-puro);
+    color: var(--tinta);
+}
+
+button {
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+button:hover {
+    background: #f5f5f4;
+}
+
+.btn-tinta {
+    background: var(--tinta);
+    color: var(--papel-puro);
+    border-color: var(--tinta);
+}
+
+.btn-tinta:hover {
+    background: #292524;
+}
+
+.barra-guia {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.45rem 2rem;
+    background: #f5f5f4;
+    border-bottom: 1px solid var(--borde);
+    font-size: 0.82rem;
+    color: var(--tinta-suave);
+}
+
+.botones-zoom button {
+    padding: 0.2rem 0.6rem;
+    font-weight: bold;
+}
+
+#historigrama {
+    width: 100%;
+    height: calc(100vh - 118px);
+    background: var(--papel);
+}
+
+.vis-timeline {
+    border: none !important;
+    font-family: inherit !important;
+}
+
+.vis-item {
+    border-radius: 2px !important;
+    font-size: 0.85rem !important;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.vis-item.historia {
+    background-color: var(--fondo-historia);
+    border-color: var(--acento-historia);
+    color: var(--acento-historia);
+}
+
+.vis-item.geografia {
+    background-color: var(--fondo-geografia);
+    border-color: var(--acento-geografia);
+    color: var(--acento-geografia);
+}
+
+.vis-labelset .vis-label {
+    font-family: Georgia, serif;
+    font-weight: bold;
+    color: var(--tinta);
+    background: #f5f5f4;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background-color: rgba(28, 25, 23, 0.6);
+}
+
+.modal-contenido {
+    background-color: var(--papel-puro);
+    margin: 4% auto;
+    padding: 2.5rem;
+    border: 1px solid var(--tinta);
+    width: 92%;
+    max-width: 760px;
+    max-height: 85vh;
+    overflow-y: auto;
+    position: relative;
+}
+
+.modal-acciones {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--borde);
+    padding-bottom: 0.8rem;
+    margin-bottom: 1.5rem;
+}
+
+.cerrar {
+    font-size: 1.8rem;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--tinta-suave);
+}
+
+.papel-lectura article {
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.7;
+    font-size: 1.05rem;
+}
+
+.papel-lectura h1, .papel-lectura h2, .papel-lectura h3 {
+    color: var(--tinta);
+    margin-top: 1.4em;
+    margin-bottom: 0.5em;
+}
+
+.papel-lectura blockquote {
+    border-left: 3px solid var(--tinta);
+    margin: 1.2em 0;
+    padding-left: 1em;
+    color: var(--tinta-suave);
+    font-style: italic;
+}
+
+#form-nuevo-hito {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.fila-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.solo-impresion {
+    display: none;
+}
+
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 1.8cm;
+    }
+
+    body {
+        background: #ffffff;
+        color: #000000;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 11pt;
+        line-height: 1.5;
+    }
+
+    .no-print, #historigrama {
+        display: none !important;
+    }
+
+    .solo-impresion {
+        display: block !important;
+    }
+
+    .cabecera-a4 {
+        border-bottom: 2px solid #000;
+        padding-bottom: 8px;
+        margin-bottom: 20px;
+    }
+
+    .cabecera-a4 h2 {
+        margin: 0;
+        font-size: 16pt;
+    }
+
+    .cabecera-a4 p {
+        margin: 4px 0 0 0;
+        font-size: 9pt;
+        color: #444;
+    }
+
+    .entrada-a4 {
+        border-bottom: 1px solid #ccc;
+        padding-bottom: 12px;
+        margin-bottom: 14px;
+        page-break-inside: avoid;
+    }
+
+    .entrada-a4-meta {
+        font-family: sans-serif;
+        font-size: 8.5pt;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #333;
+    }
+
+    .entrada-a4 h3 {
+        margin: 3px 0 5px 0;
+        font-size: 12pt;
+    }
+
+    .entrada-a4 p {
+        margin: 0;
+        text-align: justify;
+    }
+
+    body.imprimiendo-articulo .solo-impresion {
+        display: none !important;
+    }
+    body.imprimiendo-articulo #modal-lectura {
+        display: block !important;
+        position: static !important;
+        background: none !important;
+    }
+    body.imprimiendo-articulo .modal-contenido {
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-height: none !important;
+        width: 100% !important;
+    }
+    body.imprimiendo-articulo .modal-acciones {
+        display: none !important;
+    }
+}

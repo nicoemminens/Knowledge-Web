@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "titulo": "Caída de Constantinopla",
+    "inicio": "1453-05-29",
+    "fin": null,
+    "categoria": "Historia",
+    "resumen": "Conquista de la capital del Imperio Bizantino por el Imperio Otomano bajo el mando del sultán Mehmed II, marcando el fin tradicional de la Edad Media.",
+    "archivo_md": "articulos/caida-constantinopla.md"
+  },
+  {
+    "id": 2,
+    "titulo": "Teoría de la Deriva Continental (Alfred Wegener)",
+    "inicio": "1912-01-06",
+    "fin": null,
+    "categoria": "Geografía",
+    "resumen": "Formulación de la hipótesis de que los continentes actuales estuvieron unidos en un supercontinente llamado Pangea y se desplazaron lentamente.",
+    "archivo_md": "articulos/deriva-continental.md"
+  }
+]
