@@ -149,7 +149,7 @@ test('loads timeline entries with numeric dates and enables two-finger zoom', as
     const compactMarkers = timeline.items.items.filter(item => item.tipo === 'resumen-temporal');
     const bigBang = events.find(item => item.id === 1);
 
-    assert.equal(events.length, 36);
+    assert.equal(events.length, 49);
     assert.equal(units.length, 50);
     assert.equal(compactMarkers.length, 50);
     assert.ok(compactMarkers.every(item => item.content === '' && item.title === ''));
@@ -242,6 +242,38 @@ test('loads the ancient-history entries and renders the Pangea map link', async 
     await Promise.all(requests);
     assert.match(document.getElementById('contenido-markdown').innerHTML, /Talasocracia/);
     assert.match(document.getElementById('contenido-markdown').innerHTML, /Cuneiforme/);
+});
+
+test('places representative hominins at their approximate fossil dates', async () => {
+    const { document, timeline, requests } = await createApp();
+    const hominins = timeline.items.items
+        .filter(item => item.datosOriginales?.etapa?.startsWith('Evolución Humana ·'))
+        .sort((first, second) => first.start - second.start);
+
+    assert.deepEqual(hominins.map(item => item.title), [
+        'Sahelanthropus tchadensis',
+        'Orrorin tugenensis',
+        'Ardipithecus kadabba',
+        'Ardipithecus ramidus',
+        'Australopithecus anamensis',
+        'Australopithecus afarensis',
+        'Australopithecus africanus',
+        'Homo habilis',
+        'Paranthropus boisei',
+        'Homo erectus',
+        'Homo heidelbergensis',
+        'Homo neanderthalensis',
+        'Homo sapiens'
+    ]);
+    assert.ok(hominins.every(item => item.datosOriginales.archivo_md === 'articulos/evolucion-humana.md'));
+    assert.equal(hominins.find(item => item.title === 'Homo sapiens').start, -300000);
+    assert.equal(hominins.find(item => item.title === 'Homo sapiens').end, undefined);
+
+    const lucy = hominins.find(item => item.title === 'Australopithecus afarensis');
+    await timeline.listeners.select({ items: [lucy.id] });
+    await Promise.all(requests);
+    assert.match(document.getElementById('contenido-markdown').innerHTML, /Incluye a «Lucy»/);
+    assert.match(document.getElementById('contenido-markdown').innerHTML, /Esta secuencia no es una cadena lineal/);
 });
 
 test('shows geological divisions in the timeline without adding them to the era selector', async () => {
