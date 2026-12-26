@@ -130,7 +130,7 @@ const grupos = new vis.DataSet([
         content: categoria.nombre,
         title: 'Pulsa para ocultar o mostrar esta escala',
         order: orden,
-        showNested: true,
+        showNested: false,
         nestedGroups: unidadesTemporales
             .filter(unidad => unidad.grupo === categoria.id)
             .map(unidad => `unidad-${unidad.id}`)
@@ -138,10 +138,26 @@ const grupos = new vis.DataSet([
     ...unidadesTemporales.map((unidad, orden) => ({
         id: `unidad-${unidad.id}`,
         content: unidad.nombre,
-        order: orden
+        order: orden,
+        visible: false
     })),
     { id: 'hitos', content: 'Hitos', order: categoriasTemporales.length }
 ]);
+
+function crearMarcadorTemporalCompacto(unidad) {
+    return {
+        id: `resumen-tiempo-${unidad.id}`,
+        group: unidad.grupo,
+        tipo: 'resumen-temporal',
+        content: '',
+        title: '',
+        start: unidad.inicio,
+        end: unidad.fin,
+        type: 'range',
+        className: 'resumen-temporal',
+        style: `background-color: ${unidad.color}; border-color: ${unidad.color};`
+    };
+}
 
 function alternarVisibilidadEscala(idGrupo) {
     const grupo = grupos.get(idGrupo);
@@ -157,18 +173,7 @@ function alternarVisibilidadEscala(idGrupo) {
     if (mostrar) {
         itemsDataset.remove(unidades.map(unidad => `resumen-tiempo-${unidad.id}`));
     } else {
-        itemsDataset.add(unidades.map(unidad => ({
-            id: `resumen-tiempo-${unidad.id}`,
-            group: idGrupo,
-            tipo: 'resumen-temporal',
-            content: '',
-            title: '',
-            start: unidad.inicio,
-            end: unidad.fin,
-            type: 'range',
-            className: 'resumen-temporal',
-            style: `background-color: ${unidad.color}; border-color: ${unidad.color};`
-        })));
+        itemsDataset.add(unidades.map(crearMarcadorTemporalCompacto));
     }
 }
 
@@ -242,7 +247,12 @@ function renderizarTimeline(datos) {
     }));
 
     itemsDataset.clear();
-    itemsDataset.add([...unidadesFormateadas, ...hitosFormateados]);
+    const marcadoresCompactos = categoriasTemporales.flatMap(categoria =>
+        unidadesTemporales
+            .filter(unidad => unidad.grupo === categoria.id)
+            .map(crearMarcadorTemporalCompacto)
+    );
+    itemsDataset.add([...marcadoresCompactos, ...unidadesFormateadas, ...hitosFormateados]);
 
     if (!timeline) {
         const contenedor = document.getElementById('historigrama');
@@ -256,6 +266,8 @@ function renderizarTimeline(datos) {
             zoomable: true,
             moveable: true,
             orientation: 'top',
+            verticalScroll: true,
+            maxHeight: '100%',
             showCurrentTime: false,
             margin: { item: 10, axis: 8 },
             groupTemplate: grupo => {

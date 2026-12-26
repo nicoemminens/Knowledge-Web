@@ -98,13 +98,13 @@ button:hover { background: #f5f5f4; }
     min-width: 34px;
 }
 
-/* Importante para dispositivos táctiles: evita que el navegador haga zoom a toda la página al pellizcar el gráfico */
+/* Permite recorrer verticalmente las filas sin activar el desplazamiento horizontal de la página */
 #historigrama {
     width: 100%;
     height: calc(100vh - 118px);
     min-height: 450px;
     background: var(--papel);
-    touch-action: none;
+    touch-action: pan-y;
 }
 
 .vis-timeline { border: none !important; font-family: inherit !important; }

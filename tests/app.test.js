@@ -7,6 +7,7 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const source = fs.readFile(path.join(root, 'app.js'), 'utf8');
 const pageSource = fs.readFile(path.join(root, 'index.html'), 'utf8');
+const styleSource = fs.readFile(path.join(root, 'estilos.css'), 'utf8');
 
 class FakeElement {
     constructor(id) {
@@ -145,15 +146,21 @@ test('loads timeline entries with numeric dates and enables two-finger zoom', as
     const { timeline } = await createApp();
     const events = timeline.items.items.filter(item => item.tipo === 'hito');
     const units = timeline.items.items.filter(item => item.tipo === 'unidad-temporal');
+    const compactMarkers = timeline.items.items.filter(item => item.tipo === 'resumen-temporal');
     const bigBang = events.find(item => item.id === 1);
 
     assert.equal(events.length, 36);
     assert.equal(units.length, 50);
+    assert.equal(compactMarkers.length, 50);
+    assert.ok(compactMarkers.every(item => item.content === '' && item.title === ''));
     const categoryGroups = timeline.groups.items.filter(group => ['eones', 'eras', 'periodos', 'epocas', 'edades'].includes(group.id));
     assert.deepEqual(categoryGroups.map(group => group.id), ['eones', 'eras', 'periodos', 'epocas', 'edades']);
-    assert.ok(categoryGroups.every(group => group.showNested && group.nestedGroups.length > 0));
+    assert.ok(categoryGroups.every(group => !group.showNested && group.nestedGroups.length > 0));
     assert.ok(categoryGroups.every(group => /ocultar o mostrar/.test(group.title)));
+    assert.ok(categoryGroups.every(group => group.nestedGroups.every(id => timeline.groups.get(id).visible === false)));
     assert.equal(timeline.groups.items.find(group => group.id === 'hitos').content, 'Hitos');
+    assert.equal(timeline.options.verticalScroll, true);
+    assert.equal(timeline.options.maxHeight, '100%');
     assert.match(bigBang.content, /Big Bang/);
     assert.equal(bigBang.title, 'El Big Bang (Origen del Universo)');
     assert.equal(typeof bigBang.start, 'number');
@@ -188,6 +195,10 @@ test('loads timeline entries with numeric dates and enables two-finger zoom', as
     });
     assert.equal(prevented, true);
     assert.deepEqual(timeline.zoomCalls, [['in', 0.35]]);
+});
+
+test('allows vertical touch scrolling for the timeline rows', async () => {
+    assert.match(await styleSource, /#historigrama\s*\{[^}]*touch-action:\s*pan-y\s*;/s);
 });
 
 test('shows an event article when its timeline entry is selected', async () => {
@@ -256,8 +267,8 @@ test('scale heading buttons toggle their colored rows with touch-sized controls'
         const stoppedEvents = [];
 
         assert.equal(button.type, 'button');
-        assert.equal(button.attributes['aria-expanded'], 'true');
-        assert.match(button.attributes['aria-label'], new RegExp(`Ocultar ${group.content}`));
+        assert.equal(button.attributes['aria-expanded'], 'false');
+        assert.match(button.attributes['aria-label'], new RegExp(`Mostrar ${group.content}`));
 
         for (const eventName of ['pointerdown', 'touchstart', 'mousedown']) {
             button.listeners[eventName].listener({
@@ -270,21 +281,22 @@ test('scale heading buttons toggle their colored rows with touch-sized controls'
             preventDefault() {},
             stopPropagation() { stoppedEvents.push('click'); }
         });
-        assert.equal(group.showNested, false);
-        assert.ok(group.nestedGroups.every(childId => timeline.groups.get(childId).visible === false));
+        assert.equal(group.showNested, true);
+        assert.ok(group.nestedGroups.every(childId => timeline.groups.get(childId).visible === true));
         const compactItemIds = new Set(group.nestedGroups.map(childId => `resumen-tiempo-${childId.replace('unidad-', '')}`));
         const compactItems = timeline.items.items.filter(item => compactItemIds.has(item.id));
-        assert.equal(compactItems.length, group.nestedGroups.length);
-        assert.ok(compactItems.every(item => item.content === '' && item.title === '' && item.type === 'range' && /background-color:/.test(item.style)));
+        assert.equal(compactItems.length, 0);
 
         const collapsedButton = timeline.options.groupTemplate(group);
-        assert.equal(collapsedButton.attributes['aria-expanded'], 'false');
+        assert.equal(collapsedButton.attributes['aria-expanded'], 'true');
         collapsedButton.listeners.click.listener({
             preventDefault() {},
             stopPropagation() { stoppedEvents.push('click'); }
         });
-        assert.equal(group.showNested, true);
-        assert.ok(group.nestedGroups.every(childId => timeline.groups.get(childId).visible === true));
-        assert.equal(timeline.items.items.some(item => compactItemIds.has(item.id)), false);
+        assert.equal(group.showNested, false);
+        assert.ok(group.nestedGroups.every(childId => timeline.groups.get(childId).visible === false));
+        const collapsedItems = timeline.items.items.filter(item => compactItemIds.has(item.id));
+        assert.equal(collapsedItems.length, group.nestedGroups.length);
+        assert.ok(collapsedItems.every(item => item.content === '' && item.title === '' && item.type === 'range' && /background-color:/.test(item.style)));
     }
 });
